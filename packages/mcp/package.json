@@ -1,6 +1,6 @@
 {
   "name": "blockflow-mcp",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "MCP server (stdio) for the BlockFlow browser extension: validate, run and repair workflows in your real browser.",
   "keywords": [
     "blockflow",
@@ -16,7 +16,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/akibh-dev/blockflow.git",
+    "url": "git+https://github.com/m0akib/blockflow.git",
     "directory": "packages/mcp"
   },
   "license": "MIT",
@@ -48,7 +48,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "blockflow-bridge": "2.0.0",
+    "blockflow-bridge": "2.0.1",
     "zod": "^4.0.0"
   }
 }

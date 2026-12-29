@@ -12,15 +12,16 @@ MCP client ──stdio──▶ blockflow-mcp ──local socket──▶ blockf
 
 1. Install the BlockFlow extension and open its **Settings** page: switch on **Allow outside control** and copy the
    extension id.
-2. Install the native host once: `npx blockflow-bridge install --extension-id <id>` (add `--browser firefox` for
-   Firefox).
-3. Add the server to your MCP client:
+2. Install the native host once: `npx blockflow-bridge install --extension-id <id>` (Firefox:
+   `--browser firefox` instead of the id; LibreWolf: `--browser librewolf`).
+3. In **Settings → Site access**, allow the sites it should reach (for example `localhost:3000`).
+4. Add the server to your MCP client:
 
    ```json
    { "mcpServers": { "blockflow": { "command": "npx", "args": ["-y", "blockflow-mcp"] } } }
    ```
 
-   Claude Code: `claude mcp add blockflow -- npx -y blockflow-mcp`.
+   Claude Code, for every project: `claude mcp add --scope user blockflow -- npx -y blockflow-mcp`.
 
 ## Tools
 

@@ -226,8 +226,9 @@ A text input or textarea that offers data names after `{{`, IDE style.
 - On mount, checks each with `browser.permissions.contains` and lists the missing ones with a reason and a
   **Grant** button.
 - `requestPermission` calls `browser.permissions.request`. It must run inside a click handler (browsers only
-  show the prompt on a user gesture). If the browser throws (Firefox/Safari lack these permissions) it
-  shows an error toast and returns `false`.
+  show the prompt on a user gesture), with nothing awaited before it: Firefox forgets the click after an `await`.
+  If the browser throws, it returns `true` when the permission is granted already; otherwise it shows the browser's
+  reason (or "does not offer" for the Chromium-only ones) in an error toast and returns `false`.
 
 `userScripts` also needs the user to switch on "Allow User Scripts" in `chrome://extensions`, which the
 note says. Which builds declare these as optional is in `wxt.config.ts`; see
@@ -429,10 +430,16 @@ Editor for named secrets in `bf:secrets`, through `useStorageValue` ([hooks](Edi
 ## SettingsPage
 
 `settings` view, no props. Sections: **Outside control** (the "Allow outside control" switch: asks for
-`nativeMessaging` first, only when it is not granted; status from `storage.session` `bf:bridge-status`; the
-install command with this browser's extension id; Safari shows "not available"), **Limits**
+`nativeMessaging` first, directly in the click; status from `storage.session` `bf:bridge-status`; the
+install command with this browser's extension id, or `--browser firefox` in the Firefox build; Safari shows "not available"), **Limits**
 ([LimitsSection](#limitssection)) and **Recent requests** (the last 50 of `bf:bridge-log`, Clear log). Everything
 is stored in `bf:settings`; see [Bridge](Bridge.md).
+
+### SiteAccessSection
+
+Lists the granted origins (`permissions.getAll`) with Remove, and allows a typed site (`sitePattern`: http for
+localhost, https otherwise) or all sites through `requestAccess`. For runs started by outside programs, which have
+no click to ask with. On Firefox `hostAccess.ts` drops the port (`withoutPort`): Firefox never matches a pattern with one.
 
 ### LimitsSection
 

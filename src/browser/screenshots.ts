@@ -15,7 +15,7 @@ import type { ScreenshotOptions, ScreenshotResult } from '../core/types';
  *   `captureBeyondViewport` and a `clip`), optional permission. Without it an element of the showing
  *   tab is cut out of a visible-area capture.
  * - Firefox: `tabs.captureTab(tabId, { rect })` captures any tab and any part of the page (rect in CSS
- *   pixels of the document), so all three areas work there without extra permissions.
+ *   pixels of the document), so all three areas work there, but only with access to all sites.
  */
 
 type Rect = { x: number; y: number; width: number; height: number };
@@ -27,6 +27,11 @@ function captureTabApi(): CaptureTab | undefined {
   return typeof fn === 'function' ? fn.bind(browser.tabs) : undefined;
 }
 
+/** Firefox has neither capture function until the user allowed all sites (one site is not enough). */
+function captureHidden(): boolean {
+  return !captureTabApi() && typeof (browser.tabs as unknown as { captureVisibleTab?: unknown }).captureVisibleTab !== 'function';
+}
+
 /** Firefox's limit for one drawSnapshot side, and a sane cap for Chromium's full page. */
 const MAX_SIDE = 16_000;
 /** How long a debugger capture may take. */
@@ -34,6 +39,7 @@ const CDP_CAPTURE_MS = 15_000;
 
 /** `Host.screenshots.capture`: JPEG of the tab saved in IndexedDB; returns its id, or null when it cannot be taken. */
 export async function capture(tabId: number, runId: string): Promise<string | null> {
+  if (captureHidden()) return null;
   const tab = await browser.tabs.get(tabId);
   const captureTab = captureTabApi();
   // captureVisibleTab only sees the tab that is showing in its window. A background tab needs the
@@ -60,7 +66,7 @@ let lastVisibleCapture = 0;
  */
 export async function captureForTrace(tabId: number, runId: string, useDebugger: boolean): Promise<string | null> {
   const tab = await browser.tabs.get(tabId).catch(() => null);
-  if (!tab) return null;
+  if (!tab || captureHidden()) return null;
   const captureTab = captureTabApi();
   if (captureTab) return captureTab(tabId, { format: 'jpeg', quality: 60 });
   if (tab.active && tab.windowId !== undefined) {
@@ -163,6 +169,7 @@ export async function take(tabId: number, options: ScreenshotOptions): Promise<S
   const mime = `image/${format}`;
   const tab = await browser.tabs.get(tabId).catch(() => null);
   if (!tab) throw new CodedError('tab.closed', 'The tab was closed');
+  if (captureHidden()) throw new CodedError('permission.missing', 'Firefox only allows screenshots when BlockFlow may access all sites: BlockFlow Settings → Site access → Allow all sites. If you already did, restart the browser.');
   const captureTab = captureTabApi();
   const showing = tab.active === true && tab.windowId !== undefined;
   const imageOptions = { format, ...(format === 'jpeg' ? { quality } : {}) };

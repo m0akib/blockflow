@@ -68,6 +68,8 @@ async function resolve(session, result) {
   return JSON.parse(bytes.toString('utf8'));
 }
 
+// structuredContent must hold everything the text does: some clients (Claude Code) show the model only that part.
+
 /** Turns any error into a tool result the model can act on (the server never throws out of a tool). */
 function errorResult(error) {
   const e = /** @type {any} */ (error);
@@ -273,7 +275,7 @@ export function createBlockflowServer(options = {}) {
       const params = /** @type {any} */ ({ format: args.format ?? 'json' });
       for (const key of ['runIds', 'workflowId', 'limit']) if (args[key] !== undefined) params[key] = args[key];
       const result = await resolve(session, await session.call('report', params));
-      return { content: [text(result.content)], structuredContent: { format: result.format } };
+      return { content: [text(result.content)], structuredContent: { format: result.format, content: result.content } };
     }),
   );
 
@@ -295,7 +297,7 @@ export function createBlockflowServer(options = {}) {
       if (args.url !== undefined) params.url = args.url;
       if (args.tabId !== undefined) params.tabId = args.tabId;
       const result = await resolve(session, await session.call('snapshot', params, { timeoutMs: SNAPSHOT_MS }));
-      return { content: [text(result.outline)], structuredContent: { url: result.url, title: result.title } };
+      return { content: [text(result.outline)], structuredContent: { url: result.url, title: result.title, outline: result.outline } };
     }),
   );
 

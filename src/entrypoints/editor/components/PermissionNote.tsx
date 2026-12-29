@@ -14,12 +14,19 @@ const WHY: Record<Permission, string> = {
   nativeMessaging: 'letting local programs you install (the BlockFlow bridge: MCP server, CLI) control BlockFlow while “Allow outside control” is on',
 };
 
-/** Asks for an optional permission when a block needs it. Must be a click: browsers only ask then. */
+/**
+ * Asks for an optional permission when a block needs it. Call it directly in a click handler, with nothing awaited
+ * before it: Firefox forgets the click after an `await` ("may only be called from a user input handler").
+ */
 export async function requestPermission(permission: Permission): Promise<boolean> {
   try {
     return await browser.permissions.request({ permissions: [permission] });
-  } catch {
-    toast(`This browser does not offer the "${permission}" permission.${permission === 'cookies' || permission === 'declarativeNetRequest' || permission === 'nativeMessaging' ? '' : ' It works in Chrome, Edge and Brave.'}`, 'error');
+  } catch (error) {
+    // Builds that declare it as a required permission (e2e, automation) may refuse to ask for it again.
+    if (await browser.permissions.contains({ permissions: [permission] }).catch(() => false)) return true;
+    const chromiumOnly = permission === 'debugger' || permission === 'userScripts' || permission === 'browsingData';
+    const reason = error instanceof Error ? error.message : String(error);
+    toast(chromiumOnly ? `This browser does not offer the "${permission}" permission. It works in Chrome, Edge and Brave.` : `Could not get the "${permission}" permission: ${reason}`, 'error');
     return false;
   }
 }

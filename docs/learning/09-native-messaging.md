@@ -145,7 +145,26 @@ The browser finds your program through a JSON file named after the host:
    - Windows: a registry key `HKCU\Software\Google\Chrome\NativeMessagingHosts\dev.example.echo` whose
      default value is the manifest's path.
 
-Firefox uses the same framing, but the manifest lists `"allowed_extensions": ["your@addon.id"]`.
+Firefox uses the same framing, but the manifest lists `"allowed_extensions": ["your@addon.id"]` and goes into
+`~/.mozilla/native-messaging-hosts/` on Linux (LibreWolf: `~/.librewolf/native-messaging-hosts/`).
+
+### If you make the permission optional
+
+With `nativeMessaging` in `optional_permissions` you ask for it on a click. In a web app, `await` in a click handler
+is harmless. Here it matters: Firefox only allows the request *during* the click, and an `await` ends that.
+
+```js
+// Works in Chrome, fails in Firefox: "may only be called from a user input handler"
+button.onclick = async () => {
+  if (await browser.permissions.contains(wanted)) return;
+  await browser.permissions.request(wanted);
+};
+
+// Works in both: ask first. If it is already granted, there is no prompt.
+button.onclick = async () => {
+  if (await browser.permissions.request(wanted)) connect();
+};
+```
 
 ## Checkpoint
 
@@ -177,11 +196,11 @@ port stayed open. Close the popup and wait: the worker does not sleep while the 
 - `packages/bridge/framing.mjs`: the same 4-byte framing, with size limits and a stream parser.
 - `packages/bridge/host.mjs`: the host also listens on a per-user socket (with a token) so the MCP server
   (`packages/mcp`) and the CLI (`packages/cli`) can be clients; it rewrites JSON-RPC ids so they never collide.
-- `packages/bridge/install.mjs`: writes the manifest for Chrome, Chromium, Brave, Edge and Firefox, and a
+- `packages/bridge/install.mjs`: writes the manifest for Chrome, Chromium, Brave, Edge, Firefox and LibreWolf, and a
   launcher script that uses an absolute `node` path. `chromiumExtensionId()` computes an unpacked
   extension's ID from its folder (SHA-256 of the path, letters a–p).
 - `src/browser/bridge.ts`: the extension side. "Allow outside control" (editor **Settings**) asks for
-  `nativeMessaging` as an optional permission, keeps the port open, reconnects with a capped backoff.
+  `nativeMessaging` as an optional permission (`SettingsPage.tsx`, first thing in the click), keeps the port open, reconnects with a capped backoff.
 - The CLI writes the host manifest into its throwaway browser profile (`<profile>/NativeMessagingHosts`),
   which Chromium also reads, so CI needs no system-wide install. Brave does not: it reads only its default
   folder under `$HOME`, so on Linux the CLI also starts the browser with a throwaway `HOME` (`isolatedHostDirs`).

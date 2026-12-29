@@ -73,7 +73,7 @@ jobs:
             --amo-metadata docs/store/amo-metadata.json \
             --approval-timeout 0 --artifacts-dir .output/signed
 
-  # npm trusted publishing (OIDC): npmjs.com accepts a publish from this workflow file in akibh-dev/blockflow
+  # npm trusted publishing (OIDC): npmjs.com accepts a publish from this workflow file in m0akib/blockflow
   # without a token, and adds provenance. Each package publishes only when its version is not on npm yet, so a
   # tag that only changes the extension publishes nothing. Pre-release tags skip npm. Setup: docs/wiki/Build-and-Release.md.
   npm:

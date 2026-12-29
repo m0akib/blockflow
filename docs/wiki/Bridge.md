@@ -109,7 +109,8 @@ bridge.close();
    (macOS), `%LOCALAPPDATA%\BlockFlow` (Windows).
 2. A **manifest** `dev.akibh.blockflow.json` per browser: `{name, description, path: <launcher>, type: "stdio"}`
    plus `allowed_origins: ["chrome-extension://<id>/"]` (Chrome, Chromium, Brave, Edge) or
-   `allowed_extensions: ["blockflow@akibh-dev"]` (Firefox).
+   `allowed_extensions: ["blockflow@akibh-dev"]` (Firefox, LibreWolf). That id is fixed, so `--browser firefox` and
+   `--browser librewolf` need no `--extension-id`; giving the add-on id is accepted and means Firefox.
 
 | Browser | Linux | macOS (`~/Library/Application Support/…`) | Windows (HKCU, default value = manifest path) |
 | --- | --- | --- | --- |
@@ -119,6 +120,7 @@ bridge.close();
 | Brave Origin (`brave-origin`) | `~/.config/BraveSoftware/Brave-Origin/NativeMessagingHosts` | `BraveSoftware/Brave-Origin/NativeMessagingHosts` | `Software\BraveSoftware\Brave-Origin\NativeMessagingHosts\…` (not verified) |
 | Edge | `~/.config/microsoft-edge/NativeMessagingHosts` | `Microsoft Edge/NativeMessagingHosts` | `Software\Microsoft\Edge\NativeMessagingHosts\…` |
 | Firefox | `~/.mozilla/native-messaging-hosts` | `Mozilla/NativeMessagingHosts` | `Software\Mozilla\NativeMessagingHosts\…` |
+| LibreWolf (`librewolf`) | `~/.librewolf/native-messaging-hosts` | as Firefox (not verified) | as Firefox (not verified) |
 
 On Windows the manifests sit next to the launcher (`dev.akibh.blockflow.json`, `dev.akibh.blockflow.firefox.json`)
 and `reg add <key> /ve /t REG_SZ /d <manifest> /f` registers them.
@@ -129,8 +131,12 @@ under `$HOME`. So on Linux the CLI and the harness start the browser with a thro
 and install into every folder from `isolatedHostDirs(profile, home)`: the profile folder plus each
 Chromium-family default under that home. The real home folder is never written.
 
+**Flatpak and Snap browsers** are sandboxed and not supported by the installer. Checked with LibreWolf 162 from
+Flathub: it looks in its own private home (`~/.var/app/<app id>/.librewolf/…`), and the launcher then fails because
+the system's Node is not in the sandbox. Use a browser installed as a normal package for outside control.
+
 `--dir <folder>` (`installHost({dirs})`) writes the Chromium manifest and the launcher into that folder
-instead; a `{dir, kind: 'firefox'}` entry writes a Firefox one. The CLI runner and the e2e harness use
+instead (a Firefox manifest when only `--browser firefox` / `librewolf` is given); a `{dir, kind: 'firefox'}` entry writes a Firefox one. The CLI runner and the e2e harness use
 `<profile>/NativeMessagingHosts`: **Chromium reads host manifests from `<user-data-dir>/NativeMessagingHosts`**
 as well as the system folders (verified with Chromium 156 on Linux, see below).
 
@@ -159,7 +165,7 @@ Other commands: `uninstall [--browser …] [--dir …]` removes manifests, launc
 | Symptom | Cause, fix |
 | --- | --- |
 | "BlockFlow is not reachable…" | No host running: the browser is closed, "Allow outside control" is off, the manifest is missing or names another extension id (`blockflow-bridge status`; reinstall with the id from Settings), or the client looks at another socket (`BLOCKFLOW_SOCKET` differs between the browser and the client). |
-| Extension port disconnects at once, "Specified native messaging host not found" | Manifest not in the browser's folder, wrong `name`, or `path` not absolute/executable. |
+| Extension port disconnects at once, "Specified native messaging host not found" (Firefox: "No such native application") | Manifest not in the browser's folder, wrong `name`, or `path` not absolute/executable. |
 | "Access to the specified native messaging host is forbidden" | The extension id is not in `allowed_origins` (unpacked builds get a path-based id: rerun install with the id shown in Settings). |
 | Host exits with code 3, stderr "another BlockFlow bridge is already serving" | Outside control is on in another browser or profile on the same socket. Switch it off there, or start this browser with its own `BLOCKFLOW_SOCKET`. |
 | `unauthorized` | The client read another token file than the host (`BLOCKFLOW_TOKEN_FILE`). |

@@ -98,6 +98,25 @@ describe('installHost / uninstallHost with dirs', () => {
     expect(() => installHost({ extensionIds: [], home: temp() })).toThrow(/Nothing to install/);
   });
 
+  it('Firefox: accepts the add-on id, alone or with --browser, and never puts it in a Chromium manifest', () => {
+    const gecko = 'blockflow@akibh-dev';
+    const home = temp();
+    const firefoxFile = path.join(home, '.mozilla/native-messaging-hosts/dev.akibh.blockflow.json');
+    expect(installHost({ extensionIds: [gecko], browsers: ['firefox'], home, platform: 'linux' }).manifests).toEqual([firefoxFile]);
+    expect(installHost({ extensionIds: [gecko], home, platform: 'linux' }).manifests).toEqual([firefoxFile]);
+    expect(() => installHost({ extensionIds: [gecko], browsers: ['chrome'], home, platform: 'linux' })).toThrow(/need the extension id/);
+    const both = installHost({ extensionIds: [ID, gecko], browsers: ['chrome', 'firefox'], home, platform: 'linux' });
+    expect(JSON.parse(readFileSync(both.manifests[0]!, 'utf8')).allowed_origins).toEqual([`chrome-extension://${ID}/`]);
+  });
+
+  it('LibreWolf: its own folder on Linux, a Firefox manifest, removed again', () => {
+    const home = temp();
+    const { manifests } = installHost({ browsers: ['librewolf'], home, platform: 'linux' });
+    expect(manifests).toEqual([path.join(home, '.librewolf/native-messaging-hosts/dev.akibh.blockflow.json')]);
+    expect(JSON.parse(readFileSync(manifests[0]!, 'utf8')).allowed_extensions).toEqual(['blockflow@akibh-dev']);
+    expect(uninstallHost({ browsers: ['librewolf'], home, platform: 'linux' }).removed).toContain(manifests[0]);
+  });
+
   it('isolatedHostDirs: the profile folder plus every Chromium default folder under a throwaway home', () => {
     const dirs = isolatedHostDirs('/p', '/h', { platform: 'linux' });
     expect(dirs[0]).toBe(path.join('/p', 'NativeMessagingHosts'));
@@ -167,6 +186,14 @@ describe('cli', () => {
     const removed = await run(['uninstall', '--dir', dir]);
     expect(removed.code).toBe(0);
     expect(removed.out).toContain('Removed:');
+  });
+
+  it('install --browser firefox|librewolf --dir writes a Firefox manifest, with or without the add-on id', async () => {
+    for (const args of [['--browser', 'firefox'], ['--browser', 'librewolf'], ['--extension-id', 'blockflow@akibh-dev', '--browser', 'firefox'], ['--extension-id', 'blockflow@akibh-dev']]) {
+      const dir = temp();
+      expect(await run(['install', ...args, '--dir', dir])).toMatchObject({ code: 0, err: '' });
+      expect(JSON.parse(readFileSync(path.join(dir, 'dev.akibh.blockflow.json'), 'utf8')).allowed_extensions).toEqual(['blockflow@akibh-dev']);
+    }
   });
 
   it('usage errors exit 2', async () => {

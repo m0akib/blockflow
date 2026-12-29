@@ -22,6 +22,14 @@ export function originPattern(url: string): string | null {
   return `${parsed.protocol}//${parsed.host}/*`;
 }
 
+/**
+ * "http://localhost:3000/*" → "http://localhost/*". For Firefox: it accepts a pattern with a port, even reports it as
+ * granted, but such a pattern never matches a page. Without a port it covers every port of the host.
+ */
+export function withoutPort(pattern: string): string {
+  return pattern.replace(/^(https?:\/\/(?:\[[^\]]+\]|[^/:]+)):\d+\//, '$1/');
+}
+
 const URL_FIELD_KEYS = new Set(['url']);
 
 /** True when a field declaration reads a URL from node config. */

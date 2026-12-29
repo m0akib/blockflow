@@ -16,6 +16,7 @@ your program ──local socket (NDJSON, token)──▶ blockflow-bridge ──
    ```bash
    npx blockflow-bridge install --extension-id <id>              # Chrome, Chromium, Brave, Edge
    npx blockflow-bridge install --browser firefox                # Firefox (fixed id, no --extension-id)
+   npx blockflow-bridge install --browser librewolf              # LibreWolf (not the Flatpak: it is sandboxed)
    npx blockflow-bridge install --extension-id <id> --browser brave --browser firefox
    ```
 

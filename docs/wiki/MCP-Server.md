@@ -16,11 +16,13 @@ client: [client.mjs](../../packages/bridge/client.mjs). Tests: [tests/mcp](../..
 
 1. The browser is open with BlockFlow, and **Settings → Allow outside control** is on (off by default).
 2. The native host is installed for this browser: `npx blockflow-bridge install --extension-id <id>`
-   (the Settings page shows the exact command with this browser's extension id).
-3. The MCP client starts the server. Claude Code:
+   (Firefox: `--browser firefox`, LibreWolf: `--browser librewolf`, no id; the Settings page shows the exact command).
+3. The sites it should reach are allowed under **Settings → Site access** (`localhost:3000`, or all sites). Without
+   this, runs fail with `permission.missing`: a program cannot answer the browser's prompt.
+4. The MCP client starts the server. Claude Code (`--scope user` makes it available in every project):
 
    ```bash
-   claude mcp add blockflow -- npx -y blockflow-mcp
+   claude mcp add --scope user blockflow -- npx -y blockflow-mcp
    ```
 
    or a project `.mcp.json`, and the same block in Claude Desktop's `claude_desktop_config.json`:

@@ -18,12 +18,14 @@ import { NATIVE_HOST_NAME } from './protocol.mjs';
 export const FIREFOX_EXTENSION_ID = 'blockflow@akibh-dev';
 export const MANIFEST_FILE = `${NATIVE_HOST_NAME}.json`;
 export const CHROMIUM_BROWSERS = Object.freeze(['chrome', 'chromium', 'brave', 'brave-origin', 'edge']);
-export const BROWSERS = Object.freeze([...CHROMIUM_BROWSERS, 'firefox']);
+/** Firefox and its forks: the manifest names the add-on id, which is the same in all of them. */
+export const GECKO_BROWSERS = Object.freeze(['firefox', 'librewolf']);
+export const BROWSERS = Object.freeze([...CHROMIUM_BROWSERS, ...GECKO_BROWSERS]);
 const DESCRIPTION = 'BlockFlow bridge: lets local programs (MCP server, CLI) drive the BlockFlow extension';
 const HOST_SCRIPT = fileURLToPath(new URL('./host.mjs', import.meta.url));
 
 /**
- * @typedef {'chrome' | 'chromium' | 'brave' | 'brave-origin' | 'edge' | 'firefox'} Browser
+ * @typedef {'chrome' | 'chromium' | 'brave' | 'brave-origin' | 'edge' | 'firefox' | 'librewolf'} Browser
  * @typedef {string | { dir: string, kind?: 'chromium' | 'firefox' }} DirTarget
  * @typedef {{ platform?: NodeJS.Platform, home?: string, localAppData?: string }} Where
  * @typedef {{
@@ -86,6 +88,8 @@ export function browserTarget(browser, where = {}) {
       'brave-origin': 'HKCU\\Software\\BraveSoftware\\Brave-Origin\\NativeMessagingHosts',
       edge: 'HKCU\\Software\\Microsoft\\Edge\\NativeMessagingHosts',
       firefox: 'HKCU\\Software\\Mozilla\\NativeMessagingHosts',
+      // LibreWolf keeps Firefox's key here (and Firefox's folder on macOS); not verified on either system.
+      librewolf: 'HKCU\\Software\\Mozilla\\NativeMessagingHosts',
     };
     return { registryKey: `${keys[browser]}\\${NATIVE_HOST_NAME}` };
   }
@@ -99,6 +103,7 @@ export function browserTarget(browser, where = {}) {
       'brave-origin': join(support, 'BraveSoftware', 'Brave-Origin', 'NativeMessagingHosts'),
       edge: join(support, 'Microsoft Edge', 'NativeMessagingHosts'),
       firefox: join(support, 'Mozilla', 'NativeMessagingHosts'),
+      librewolf: join(support, 'Mozilla', 'NativeMessagingHosts'),
     };
     return { dir: dirs[browser] };
   }
@@ -110,6 +115,7 @@ export function browserTarget(browser, where = {}) {
     'brave-origin': join(config, 'BraveSoftware', 'Brave-Origin', 'NativeMessagingHosts'),
     edge: join(config, 'microsoft-edge', 'NativeMessagingHosts'),
     firefox: join(home, '.mozilla', 'native-messaging-hosts'),
+    librewolf: join(home, '.librewolf', 'native-messaging-hosts'),
   };
   return { dir: dirs[browser] };
 }
@@ -187,6 +193,11 @@ function selectedBrowsers(options) {
   return /** @type {Browser[]} */ ([...chromium, ...(options.firefox ? ['firefox'] : [])]);
 }
 
+/** @param {string} browser */
+function isGecko(browser) {
+  return GECKO_BROWSERS.includes(browser);
+}
+
 /** @param {string} id */
 function checkId(id) {
   if (!/^[a-p]{32}$/.test(id)) throw new Error(`"${id}" is not a Chromium extension id (32 letters a-p; see BlockFlow Settings)`);
@@ -199,25 +210,29 @@ function checkId(id) {
  */
 export function installHost(options) {
   const platform = options.platform ?? process.platform;
-  const extensionIds = options.extensionIds ?? [];
+  // The Firefox add-on id is fixed, so it is not needed; given anyway, it means "for Firefox".
+  const givenIds = options.extensionIds ?? [];
+  const extensionIds = givenIds.filter((id) => id !== FIREFOX_EXTENSION_ID);
   extensionIds.forEach(checkId);
+  const firefox = Boolean(options.firefox) || extensionIds.length < givenIds.length;
+  const geckoOnly = options.browsers?.length ? options.browsers.every(isGecko) : firefox && !extensionIds.length;
   /** @type {{ dir: string, kind: 'chromium' | 'firefox', registryKey?: string, file: string }[]} */
   const targets = [];
   if (options.dirs?.length) {
     for (const target of options.dirs) {
-      const { dir, kind = 'chromium' } = typeof target === 'string' ? { dir: target } : target;
+      const { dir, kind = geckoOnly ? 'firefox' : 'chromium' } = typeof target === 'string' ? { dir: target } : target;
       targets.push({ dir, kind, file: MANIFEST_FILE });
     }
   } else {
     const launcherDir = options.launcherDir ?? defaultLauncherDir(options);
-    for (const browser of selectedBrowsers(options)) {
-      const kind = browser === 'firefox' ? 'firefox' : 'chromium';
+    for (const browser of selectedBrowsers({ ...options, extensionIds, firefox })) {
+      const kind = isGecko(browser) ? 'firefox' : 'chromium';
       const { dir, registryKey } = browserTarget(browser, options);
       if (registryKey) targets.push({ dir: launcherDir, kind, registryKey, file: kind === 'firefox' ? `${NATIVE_HOST_NAME}.firefox.json` : MANIFEST_FILE });
       else if (dir) targets.push({ dir, kind, file: MANIFEST_FILE });
     }
   }
-  if (!targets.length) throw new Error('Nothing to install: give --extension-id <id> (Chrome, Chromium, Brave, Edge) and/or --browser firefox');
+  if (!targets.length) throw new Error('Nothing to install: give --extension-id <id> (Chrome, Chromium, Brave, Edge) and/or --browser firefox|librewolf');
   if (targets.some((target) => target.kind === 'chromium') && !extensionIds.length) {
     throw new Error('Chromium-family browsers need the extension id: --extension-id <id> (shown in BlockFlow Settings)');
   }

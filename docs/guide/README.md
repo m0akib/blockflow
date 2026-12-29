@@ -461,7 +461,7 @@ Every failed step has a `code`. Fix by the code, then the message:
 | `tab.closed` | The tab was closed while the step used it. | Do not close the tab mid-run. |
 | `frame.unreachable` | The element is inside a frame that could not be reached. | Check the `frame=` part of the locator. |
 | `page.restricted` | The browser does not let extensions script this page. | Use a normal web page. |
-| `permission.missing` | An optional permission is not granted. | Grant it on the block or in the extension settings. |
+| `permission.missing` | An optional permission, or access to the site, is not granted. | Grant it on the block; for a site, use **Settings → Site access**. |
 | `script.error` | Run Script code threw. | Fix the script. |
 | `secrets.locked` | The secrets are encrypted and the passphrase has not been entered this session. | Open the editor, go to the Secrets page and enter your passphrase. |
 | `download.failed` | A download was interrupted, or its content cannot be read (Wait for Download). | Check the link works in a normal tab; to read the file its address must still be reachable. |
@@ -476,7 +476,10 @@ default; asks for the `nativeMessaging` permission). They talk to a small compan
 browser starts:
 
 1. Install the bridge once, with the extension id shown on the Settings page:
-   `npx blockflow-bridge install --extension-id <id>` (Chrome, Chromium, Brave, Edge and Firefox).
+   `npx blockflow-bridge install --extension-id <id>` (Chrome, Chromium, Brave, Edge). Firefox needs no id:
+   `npx blockflow-bridge install --browser firefox` (LibreWolf: `--browser librewolf`).
+   Then allow the sites it should reach under **Settings → Site access** (for example `localhost:3000`): a program
+   cannot answer the browser's permission prompt.
 2. **AI agents (MCP)**: add the server to your MCP client, e.g. Claude Code
    `claude mcp add blockflow -- npx -y blockflow-mcp`. Tools: `snapshot_page` (outline of a page, for
    locators), `validate_workflow` (issues with code, path and hint), `run_workflow` (inline script or saved

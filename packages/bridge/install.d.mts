@@ -1,4 +1,4 @@
-export type Browser = 'chrome' | 'chromium' | 'brave' | 'brave-origin' | 'edge' | 'firefox';
+export type Browser = 'chrome' | 'chromium' | 'brave' | 'brave-origin' | 'edge' | 'firefox' | 'librewolf';
 export type DirTarget = string | { dir: string; kind?: 'chromium' | 'firefox' };
 export type Where = { platform?: NodeJS.Platform; home?: string; localAppData?: string };
 export type InstallOptions = Where & {
@@ -14,6 +14,7 @@ export type InstallOptions = Where & {
 export declare const FIREFOX_EXTENSION_ID: 'blockflow@akibh-dev';
 export declare const MANIFEST_FILE: string;
 export declare const CHROMIUM_BROWSERS: readonly Browser[];
+export declare const GECKO_BROWSERS: readonly Browser[];
 export declare const BROWSERS: readonly Browser[];
 export declare function chromiumExtensionId(absPath: string, options?: { platform?: NodeJS.Platform }): string;
 export declare function browserTarget(browser: Browser, where?: Where): { dir?: string; registryKey?: string };

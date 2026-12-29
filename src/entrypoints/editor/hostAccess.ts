@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { workflowOrigins } from '../../core/origins';
+import { withoutPort, workflowOrigins } from '../../core/origins';
 import type { Workflow } from '../../core/types';
 import { registry } from './registry';
 
@@ -13,6 +13,11 @@ export interface HostNeed {
 
 export const NO_NEED: HostNeed = { origins: [], anySite: false };
 
+/** The patterns to ask this browser for (Firefox: without ports, see `withoutPort`). */
+function forBrowser(origins: string[]): string[] {
+  return import.meta.env.BROWSER === 'firefox' ? [...new Set(origins.map(withoutPort))] : origins;
+}
+
 /** Origins this workflow needs and the browser has not granted (asks `permissions.contains`). */
 export async function missingAccess(workflow: Workflow): Promise<HostNeed> {
   const { origins, anySite } = workflowOrigins(workflow, registry);
@@ -21,7 +26,7 @@ export async function missingAccess(workflow: Workflow): Promise<HostNeed> {
     return granted ? NO_NEED : { origins: [], anySite: true };
   }
   const missing: string[] = [];
-  for (const origin of origins) {
+  for (const origin of forBrowser(origins)) {
     if (!(await browser.permissions.contains({ origins: [origin] }).catch(() => false))) missing.push(origin);
   }
   return { origins: missing, anySite: false };
@@ -37,7 +42,7 @@ export function needsAccess(need: HostNeed): boolean {
  */
 export function requestAccess(need: HostNeed): Promise<boolean> {
   if (!needsAccess(need)) return Promise.resolve(true);
-  return browser.permissions.request({ origins: need.anySite ? ['<all_urls>'] : need.origins }).catch(() => false);
+  return browser.permissions.request({ origins: need.anySite ? ['<all_urls>'] : forBrowser(need.origins) }).catch(() => false);
 }
 
 /** "shop.example.com, api.example.com" or "all sites", for messages. */

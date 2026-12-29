@@ -9,7 +9,8 @@ import { BROWSERS, findManifests, installHost, uninstallHost } from './install.m
 import { socketPath, tokenFile } from './paths.mjs';
 
 const USAGE = `Usage:
-  blockflow-bridge install --extension-id <id> [--extension-id <id>...] [--browser chrome|chromium|brave|brave-origin|edge|firefox|all]... [--dir <folder>]...
+  blockflow-bridge install --extension-id <id> [--extension-id <id>...] [--browser chrome|chromium|brave|brave-origin|edge|firefox|librewolf|all]... [--dir <folder>]...
+  blockflow-bridge install --browser firefox|librewolf        (no --extension-id needed)
   blockflow-bridge uninstall [--browser <name>]... [--dir <folder>]...
   blockflow-bridge status
   blockflow-bridge host        (what the browser runs; speaks native messaging on stdin/stdout)
@@ -64,9 +65,8 @@ export async function main(argv, io = {}) {
 
   if (command === 'install') {
     try {
-      const firefox = browsers ? browsers.includes('firefox') : false;
       const chosen = browsers ?? (extensionIds.length ? undefined : []);
-      const result = installHost({ extensionIds, firefox, browsers: chosen, dirs });
+      const result = installHost({ extensionIds, browsers: chosen, dirs });
       out(`Launcher: ${result.launcher}`);
       for (const file of result.manifests) out(`Manifest: ${file}`);
       for (const entry of result.registry) out(`Registry: ${entry.key} -> ${entry.manifest}`);
@@ -86,7 +86,7 @@ export async function main(argv, io = {}) {
   }
   if (command === 'status') {
     const manifests = findManifests();
-    if (!manifests.length) out('Manifests: none found (run blockflow-bridge install --extension-id <id>)');
+    if (!manifests.length) out('Manifests: none found (run blockflow-bridge install --extension-id <id>, or --browser firefox|librewolf)');
     for (const { browser, file } of manifests) out(`Manifest (${browser}): ${file}`);
     out(`Socket: ${socketPath(env)}`);
     out(`Token file: ${tokenFile(env)}`);

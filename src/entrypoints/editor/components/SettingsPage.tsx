@@ -7,6 +7,7 @@ import type { BridgeLogEntry, BridgeSettings } from '../../../core/bridgeProtoco
 import { useStorageValue } from '../hooks';
 import { LimitsSection } from './LimitsSection';
 import { requestPermission } from './PermissionNote';
+import { SiteAccessSection } from './SiteAccessSection';
 
 const OFF: BridgeSettings = { outsideControl: false };
 const NO_LOG: BridgeLogEntry[] = [];
@@ -58,17 +59,17 @@ export function SettingsPage() {
   // Safari starts native helpers only from its containing app, so the Node bridge cannot run there (docs/SAFARI.md).
   const safari = import.meta.env.BROWSER === 'safari';
   const extensionId = browser.runtime.id;
-  const command = `npx blockflow-bridge install --extension-id ${extensionId}${firefox ? ' --browser firefox' : ''}`;
+  // Firefox's add-on id is fixed and known to the bridge; bridge 2.0.0 and older even refuse it as --extension-id.
+  const command = `npx blockflow-bridge install ${firefox ? '--browser firefox' : `--extension-id ${extensionId}`}`;
   const on = settings.outsideControl;
   const state = on ? (status?.state ?? 'connecting') : 'off';
 
   const toggle = async (next: boolean) => {
     setBusy(true);
     try {
-      // Asked on the click itself: browsers only show the permission prompt then.
-      // Only when missing: a granted (or, in automation builds, required) permission needs no prompt.
-      const granted = await browser.permissions.contains({ permissions: ['nativeMessaging'] }).catch(() => false);
-      if (next && !granted && !(await requestPermission('nativeMessaging'))) return;
+      // Asked first, with no await before it: Firefox only accepts the request during the click itself.
+      // When it is already granted the browser answers yes without a prompt.
+      if (next && !(await requestPermission('nativeMessaging'))) return;
       await saveSettings({ ...settings, outsideControl: next });
     } finally {
       setBusy(false);
@@ -97,7 +98,7 @@ export function SettingsPage() {
         Status: <span className={`bf-bridge-state ${state}`}>{STATE_TEXT[state]}</span>
         {on && status?.error && state !== 'connected' && <span className="bf-error"> · {status.error}</span>}
       </p>
-      {on && state !== 'connected' && /not found|forbidden|exited/i.test(status?.error ?? '') && (
+      {on && state !== 'connected' && /not found|forbidden|exited|no such native/i.test(status?.error ?? '') && (
         <p className="bf-muted">The bridge is not installed for this browser, or not for this extension id. Run the command below, then wait a few seconds.</p>
       )}
 
@@ -108,9 +109,16 @@ export function SettingsPage() {
       <pre className="bf-settings-command">
         <code>{command}</code>
       </pre>
+      {firefox && (
+        <p className="bf-muted">
+          LibreWolf: use <code>--browser librewolf</code> instead. Flatpak and Snap browsers are sandboxed and may not be able to start the bridge.
+        </p>
+      )}
       <button type="button" onClick={() => void navigator.clipboard.writeText(command).catch(() => {})}>
         Copy command
       </button>
+
+      <SiteAccessSection />
 
       <LimitsSection settings={settings} onSave={saveSettings} />
 

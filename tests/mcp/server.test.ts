@@ -208,7 +208,7 @@ describe('tools', () => {
     expect(bridge.calls[0].params).toEqual({ format: 'junit', runIds: ['run-1'] });
     const snap: any = await client.callTool({ name: 'snapshot_page', arguments: { url: 'https://example.com/login' } });
     expect(textOf(snap)).toBe(outline);
-    expect(snap.structuredContent).toEqual({ url: 'https://example.com/login', title: 'Log in' });
+    expect(snap.structuredContent).toEqual({ url: 'https://example.com/login', title: 'Log in', outline: expect.stringContaining('locator=') });
     const noArgs: any = await client.callTool({ name: 'snapshot_page', arguments: {} });
     expect(noArgs.isError).toBe(true);
     const stop: any = await client.callTool({ name: 'stop_run', arguments: { runId: 'run-1' } });

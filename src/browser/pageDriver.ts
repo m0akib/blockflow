@@ -3,6 +3,7 @@ import { insertText, mouseClick, mouseDrag, pressKey, typeInto, withDebugger } f
 import type { CdpSend } from './cdpSessions';
 import { sleep, tabExists } from './tabs';
 import { CodedError } from '../core/errors';
+import { withoutPort } from '../core/origins';
 import type { AgentCall, AgentErrorInfo, AgentRequest, AgentResponse } from '../core/page';
 import type { ErrorCode } from '../core/errors';
 
@@ -89,7 +90,7 @@ export function restrictedError(message: string, tabUrl: string | undefined, loc
     } catch {
       site = '';
     }
-    return new CodedError(code, `BlockFlow has no access to ${site || 'this site'}. Run the workflow from the editor to grant it (or open the workflow and press Grant access).`, { locator });
+    return new CodedError(code, `BlockFlow has no access to ${site || 'this site'}. Run the workflow from the editor to grant it, or allow the site in BlockFlow Settings → Site access (runs started by an outside program need this).`, { locator });
   }
   return new CodedError(code, `The browser does not let extensions work on this page: ${message}`, { locator });
 }
@@ -114,7 +115,7 @@ async function transientRefusal(message: string, tabUrl: string | undefined): Pr
   try {
     const origin = new URL(tabUrl as string).origin;
     if (origin === 'null' || !/^https?:/.test(origin)) return false;
-    return await browser.permissions.contains({ origins: [`${origin}/*`] });
+    return await browser.permissions.contains({ origins: [import.meta.env.BROWSER === 'firefox' ? withoutPort(`${origin}/*`) : `${origin}/*`] });
   } catch {
     return false;
   }

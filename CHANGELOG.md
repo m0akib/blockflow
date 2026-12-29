@@ -4,6 +4,22 @@ BlockFlow versions, newest first. Each entry lists what a user or an integrator 
 before; the task-level history is in [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) and `git log`. Versions
 follow the milestones of [docs/PLAN.md](docs/PLAN.md).
 
+## Unreleased
+
+- **Firefox, LibreWolf: "Allow outside control" can be switched on again** ([#2](https://github.com/m0akib/blockflow/issues/2)).
+  The Settings page asked for `nativeMessaging` too late after the click, so Firefox refused; the message now
+  shows the browser's own reason.
+- **Firefox: "Grant access" works for sites with a port** (dev servers such as `localhost:3000`). Firefox accepts a
+  permission with a port but never matches it, so BlockFlow now asks for the host.
+- **Settings → Site access**: allow or remove sites without a workflow. Runs started from the terminal (MCP server)
+  cannot show the browser's prompt, so they need this first; `permission.missing` says so.
+- `blockflow-mcp`: `snapshot_page` and `get_report` also return their text as structured content; Claude Code showed
+  the model only the page's URL and title before.
+- Firefox: a screenshot without access to all sites fails with `permission.missing` and says what to allow.
+- The Settings page's install command for Firefox is `npx blockflow-bridge install --browser firefox`.
+- `blockflow-bridge install`: accepts the Firefox add-on id as `--extension-id`, supports `--browser librewolf`
+  (`~/.librewolf/native-messaging-hosts` on Linux), and `--dir` with a Firefox browser writes a Firefox manifest.
+
 ## 2.0.0: Editor redesign
 
 - **New editor look.** A grouped header (logo, On/Off switch, icon buttons for undo, redo, Tidy up and Export

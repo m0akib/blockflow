@@ -7,10 +7,10 @@
 ### Playwright-compatible browser automation, built from blocks.
 No account · no server · runs in your own browser, with your own logins · free and MIT-licensed
 
-[![Download for Chrome and Firefox](https://img.shields.io/badge/Download-Chrome%20%26%20Firefox-7c3aed?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/akibh-dev/blockflow/releases/latest)
+[![Download for Chrome and Firefox](https://img.shields.io/badge/Download-Chrome%20%26%20Firefox-7c3aed?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/m0akib/blockflow/releases/latest)
 
-[![CI](https://github.com/akibh-dev/blockflow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/akibh-dev/blockflow/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/akibh-dev/blockflow?label=release&color=7c3aed)](https://github.com/akibh-dev/blockflow/releases/latest)
+[![CI](https://github.com/m0akib/blockflow/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/m0akib/blockflow/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/m0akib/blockflow?label=release&color=7c3aed)](https://github.com/m0akib/blockflow/releases/latest)
 [![Firefox Add-on](https://img.shields.io/amo/v/blockflow?label=Firefox%20Add-on&logo=firefoxbrowser&color=7c3aed)](https://addons.mozilla.org/firefox/addon/blockflow/)
 ![Manifest V3](https://img.shields.io/badge/Manifest%20V3-Chrome%20·%20Firefox-7c3aed?logo=googlechrome&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-7c3aed?logo=typescript&logoColor=white)
@@ -233,12 +233,12 @@ The editor follows your system's light or dark setting. Blocks are colour-coded 
 
 ## 📥 Install
 
-No build needed; every release is on the [releases page](https://github.com/akibh-dev/blockflow/releases).
+No build needed; every release is on the [releases page](https://github.com/m0akib/blockflow/releases).
 
 - **Firefox:** [addons.mozilla.org/firefox/addon/blockflow](https://addons.mozilla.org/firefox/addon/blockflow/).
   Updates arrive automatically once Mozilla's review approves each version.
 - **Chrome, Edge, Brave:** BlockFlow is free and not on the Chrome Web Store (it charges developers a fee).
-  1. Download `blockflow-<version>-chrome.zip` from the [latest release](https://github.com/akibh-dev/blockflow/releases/latest) and unzip it into a folder you keep.
+  1. Download `blockflow-<version>-chrome.zip` from the [latest release](https://github.com/m0akib/blockflow/releases/latest) and unzip it into a folder you keep.
   2. Open `chrome://extensions` (`edge://extensions`, `brave://extensions`) and switch on **Developer mode**.
   3. **Load unpacked** → choose that folder. Pin the BlockFlow icon; clicking it opens the editor.
 
@@ -304,7 +304,7 @@ File by file: [docs/wiki/Home.md](docs/wiki/Home.md). Design: [docs/ARCHITECTURE
 ### Build and run
 
 ```bash
-git clone https://github.com/akibh-dev/blockflow.git
+git clone https://github.com/m0akib/blockflow.git
 cd blockflow
 npm install          # also runs `wxt prepare`
 npm run dev          # opens Chrome with the extension loaded and hot reload
@@ -432,8 +432,8 @@ npm run build:all
 | [CLAUDE.md](CLAUDE.md) | Commands and codebase rules for coding agents |
 
 **Where it lives.** Development happens on Forgejo at
-[git.akibh.dev/akib/blockflow](https://git.akibh.dev/akib/blockflow): send pull requests there. The GitHub
-repository [akibh-dev/blockflow](https://github.com/akibh-dev/blockflow) is a read-only mirror (pull requests are turned off and only the
+[git.akibh.dev/m0akib/blockflow](https://git.akibh.dev/m0akib/blockflow): send pull requests there. The GitHub
+repository [m0akib/blockflow](https://github.com/m0akib/blockflow) is a read-only mirror (pull requests are turned off and only the
 mirror can push branches and tags); CI, releases and npm publishing run there. Issues are welcome on either.
 
 ## License

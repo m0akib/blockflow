@@ -32,14 +32,14 @@ const BRANCH = 'main';
 /** Where each wiki lives and how it links to source files (`dir` is true for folders). */
 const TARGETS = {
   forgejo: {
-    remote: 'ssh://git@ssh.akibh.dev/akib/blockflow.wiki.git',
-    web: 'https://git.akibh.dev/akib/blockflow/wiki',
-    fileUrl: (rel) => `https://git.akibh.dev/akib/blockflow/src/branch/${BRANCH}/${rel}`,
+    remote: 'ssh://git@ssh.akibh.dev/m0akib/blockflow.wiki.git',
+    web: 'https://git.akibh.dev/m0akib/blockflow/wiki',
+    fileUrl: (rel) => `https://git.akibh.dev/m0akib/blockflow/src/branch/${BRANCH}/${rel}`,
   },
   github: {
-    remote: 'https://github.com/akibh-dev/blockflow.wiki.git',
-    web: 'https://github.com/akibh-dev/blockflow/wiki',
-    fileUrl: (rel, dir) => `https://github.com/akibh-dev/blockflow/${dir ? 'tree' : 'blob'}/${BRANCH}/${rel}`,
+    remote: 'https://github.com/m0akib/blockflow.wiki.git',
+    web: 'https://github.com/m0akib/blockflow/wiki',
+    fileUrl: (rel, dir) => `https://github.com/m0akib/blockflow/${dir ? 'tree' : 'blob'}/${BRANCH}/${rel}`,
   },
 };
 

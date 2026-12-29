@@ -41,7 +41,7 @@ That browser uses a temporary profile, so your normal logins are not there.
 - **Firefox:** install from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/blockflow/) (signed,
   updates automatically). The store build asks for site access per workflow ("Grant access" in the editor).
 - **Chrome, Edge, Brave:** BlockFlow is not on the Chrome Web Store. Download `blockflow-<version>-chrome.zip`
-  from the [GitHub releases](https://github.com/akibh-dev/blockflow/releases), unzip it into a folder you keep,
+  from the [GitHub releases](https://github.com/m0akib/blockflow/releases), unzip it into a folder you keep,
   then follow "Chrome, Brave, Edge, Chromium" below with that folder instead of `.output/chrome-mv3`. To update,
   unzip the new zip over the same folder and press the reload arrow on BlockFlow's card in `chrome://extensions`;
   the same folder keeps the same extension id, so workflows and settings stay.

@@ -151,7 +151,7 @@ v0.3; see `src/core/migrate.ts`), independent of both.
    is matched by its id `blockflow@akibh-dev` (manifest `browser_specific_settings.gecko.id`).
 2. Create API credentials at <https://addons.mozilla.org/developers/addon/api/key/> (a JWT issuer and secret).
 3. Add them as GitHub repository secrets (Settings → Secrets and variables → Actions, or
-   `gh secret set AMO_JWT_ISSUER -R akibh-dev/blockflow` and the same for `AMO_JWT_SECRET`).
+   `gh secret set AMO_JWT_ISSUER -R m0akib/blockflow` and the same for `AMO_JWT_SECRET`).
 4. The step runs `web-ext sign --channel listed --upload-source-code … --amo-metadata docs/store/amo-metadata.json
    --approval-timeout 0`. A failed review or a validation error shows in the run log and in the AMO dashboard.
    Keep `amo-metadata.json`'s notes current when permissions or build steps change.

@@ -4,7 +4,7 @@ BlockFlow versions, newest first. Each entry lists what a user or an integrator 
 before; the task-level history is in [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) and `git log`. Versions
 follow the milestones of [docs/PLAN.md](docs/PLAN.md).
 
-## Unreleased
+## 2.0.1: Firefox and terminal fixes
 
 - **Firefox, LibreWolf: "Allow outside control" can be switched on again** ([#2](https://github.com/m0akib/blockflow/issues/2)).
   The Settings page asked for `nativeMessaging` too late after the click, so Firefox refused; the message now
@@ -19,6 +19,8 @@ follow the milestones of [docs/PLAN.md](docs/PLAN.md).
 - The Settings page's install command for Firefox is `npx blockflow-bridge install --browser firefox`.
 - `blockflow-bridge install`: accepts the Firefox add-on id as `--extension-id`, supports `--browser librewolf`
   (`~/.librewolf/native-messaging-hosts` on Linux), and `--dir` with a Firefox browser writes a Firefox manifest.
+- npm: `blockflow-runner`, `blockflow-bridge` and `blockflow-mcp` 2.0.1, released with the extension. Their
+  `repository` is now `m0akib/blockflow` (renamed GitHub account), which npm's trusted publishing checks.
 
 ## 2.0.0: Editor redesign
 

@@ -164,13 +164,13 @@ the three packages, on npmjs.com → the package → **Settings** → **Trusted 
 
 | Field | Value |
 | --- | --- |
-| Organization or user | `akibh-dev` |
+| Organization or user | `m0akib` (was `akibh-dev` until the account was renamed; each package needs the new value) |
 | Repository | `blockflow` |
 | Workflow filename | `release.yml` |
 | Environment name | (empty) |
 
 The fields are case-sensitive and must match exactly, and each package's `repository.url` must be
-`git+https://github.com/akibh-dev/blockflow.git` (it is). npm checks the settings only at the first publish, and a
+`git+https://github.com/m0akib/blockflow.git` (it is). npm checks the settings only at the first publish, and a
 new trusted publisher that has not published within 2 days expires. Afterwards, **Settings → Publishing access →
 "Require two-factor authentication and disallow tokens"** blocks token publishing without affecting the
 workflow. Needs npm 11.5.1+ (Node 26 ships 11.20) and a GitHub-hosted runner. Write `bin` paths without `./`

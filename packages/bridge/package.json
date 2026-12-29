@@ -1,6 +1,6 @@
 {
   "name": "blockflow-bridge",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Native messaging host that lets local programs (MCP server, CLI) drive the BlockFlow browser extension.",
   "keywords": [
     "blockflow",
@@ -14,7 +14,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/akibh-dev/blockflow.git",
+    "url": "git+https://github.com/m0akib/blockflow.git",
     "directory": "packages/bridge"
   },
   "license": "MIT",

@@ -2,7 +2,7 @@
 
 Thanks for helping. This page covers how to set up, the rules the code follows, and what a change must
 include before it is merged. Clone from and open pull requests on Forgejo,
-[git.akibh.dev/akib/blockflow](https://git.akibh.dev/akib/blockflow); the GitHub repository is a read-only mirror
+[git.akibh.dev/m0akib/blockflow](https://git.akibh.dev/m0akib/blockflow); the GitHub repository is a read-only mirror
 (pull requests are turned off there). For what each module does, see the [internals wiki](docs/wiki/Home.md).
 
 ## Set up

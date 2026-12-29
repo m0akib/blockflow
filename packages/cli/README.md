@@ -1,6 +1,6 @@
 # blockflow-runner
 
-Run [BlockFlow](https://github.com/akibh-dev/blockflow) workflows and suites from the command line or CI. It starts Chromium with the BlockFlow
+Run [BlockFlow](https://github.com/m0akib/blockflow) workflows and suites from the command line or CI. It starts Chromium with the BlockFlow
 extension in a throwaway profile (bundled in this package, nothing to install in your own browser), runs
 everything as one suite, writes JUnit / JSON / HTML reports and exits with a code your CI understands.
 
@@ -25,6 +25,6 @@ GitHub Actions:
     npx blockflow-runner run tests/ --report junit --out report/
 ```
 
-Full documentation: [CLI wiki](https://github.com/akibh-dev/blockflow/wiki/CLI).
+Full documentation: [CLI wiki](https://github.com/m0akib/blockflow/wiki/CLI).
 
 License: MIT.

@@ -73,8 +73,8 @@ The code lives on a self-hosted Forgejo (`git.akibh.dev`, pushed over `ssh.akibh
 
 | Target | Wiki repo | Source links become |
 | --- | --- | --- |
-| `forgejo` | `ssh://git@ssh.akibh.dev/akib/blockflow.wiki.git` | `https://git.akibh.dev/akib/blockflow/src/branch/main/<path>` |
-| `github` | `https://github.com/akibh-dev/blockflow.wiki.git` | `https://github.com/akibh-dev/blockflow/blob\|tree/main/<path>` |
+| `forgejo` | `ssh://git@ssh.akibh.dev/m0akib/blockflow.wiki.git` | `https://git.akibh.dev/m0akib/blockflow/src/branch/main/<path>` |
+| `github` | `https://github.com/m0akib/blockflow.wiki.git` | `https://github.com/m0akib/blockflow/blob\|tree/main/<path>` |
 
 Page links become `Page#a` (no `.md`) for both. Links inside code fences and inline code are left alone.
 Source links point at `main`, so a page that links to a new file 404s until that file reaches `main`.

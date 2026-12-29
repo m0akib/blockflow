@@ -1,6 +1,6 @@
 # blockflow-mcp
 
-An [MCP](https://modelcontextprotocol.io) server for the [BlockFlow](https://github.com/akibh-dev/blockflow) browser extension. It lets an AI
+An [MCP](https://modelcontextprotocol.io) server for the [BlockFlow](https://github.com/m0akib/blockflow) browser extension. It lets an AI
 assistant (Claude Code, Claude Desktop, any MCP client) look at pages, write BlockFlow workflows, validate them,
 run them **in your own browser with your own logins**, read the failure and repair the workflow.
 
@@ -37,6 +37,6 @@ Resources: the usage guide, the block reference, the script JSON Schema and `llm
 `write-and-repair-test` (snapshot → write → validate → run → repair).
 
 Outside control is **off by default** and local only: nothing is reachable from the network. Every request is
-listed on the extension's Settings page. Full documentation: [MCP Server wiki](https://github.com/akibh-dev/blockflow/wiki/MCP-Server).
+listed on the extension's Settings page. Full documentation: [MCP Server wiki](https://github.com/m0akib/blockflow/wiki/MCP-Server).
 
 License: MIT.
